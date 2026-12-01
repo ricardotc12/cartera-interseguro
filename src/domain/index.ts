@@ -3,7 +3,14 @@ export { findIncentiveTier, calculateBaseIncentive, calculateFinalIncentive } fr
 export { calculateCollectionRatio, calculateCollectionFactor, calculateMoraLevel } from './collection'
 export { calculateICVFactor, isManualFirstPayment, qualifiesForIcv } from './icv'
 export { calculateGoalProgress } from './goals'
-export { calculatePeriodForDate, calculateDaysUntil, getCalendarMonthRange, MES_PONDERADO_GOAL } from './period'
+export {
+  calculatePeriodForDate,
+  calculateDaysUntil,
+  getCalendarMonthRange,
+  calculateCalendarMonthEmissionHistory,
+  MES_PONDERADO_GOAL,
+} from './period'
+export type { CalendarMonthEmission } from './period'
 export {
   generateOwedMonths,
   effectiveFirstOwedMonth,

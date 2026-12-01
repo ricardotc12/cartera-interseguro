@@ -13,13 +13,15 @@ import { formatDate, formatIncentiveTierValue } from '@/lib/format'
 import { today } from '@/lib/date'
 import type { AffiliateStatus, PaymentStatus } from '@/types/domain'
 import { HistoricalIncomesReport } from './HistoricalIncomesReport'
+import { EmissionHistoryReport } from './EmissionHistoryReport'
 
-type ReportTab = 'afiliados' | 'cobranza' | 'periodos' | 'historial'
+type ReportTab = 'afiliados' | 'cobranza' | 'periodos' | 'emision' | 'historial'
 
 const REPORT_TABS: { value: ReportTab; label: string }[] = [
   { value: 'afiliados', label: 'Afiliados' },
   { value: 'cobranza', label: 'Cobranza y pendientes' },
   { value: 'periodos', label: 'Emisión Vida, Incentivos e ICV' },
+  { value: 'emision', label: 'Historial de emisión' },
   { value: 'historial', label: 'Historial de sueldos' },
 ]
 
@@ -32,6 +34,7 @@ export function ReportsPage() {
       {tab === 'afiliados' && <AffiliatesReport />}
       {tab === 'cobranza' && <CollectionReport />}
       {tab === 'periodos' && <PeriodsReport />}
+      {tab === 'emision' && <EmissionHistoryReport />}
       {tab === 'historial' && <HistoricalIncomesReport />}
     </div>
   )
