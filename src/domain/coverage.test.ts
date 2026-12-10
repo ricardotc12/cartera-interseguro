@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calculateCollectionAmount, calculateEmissionAmount, modalidadStepMonths } from './coverage'
+import { DEFAULT_USD_EXCHANGE_RATE, calculateCollectionAmount, calculateEmissionAmount, modalidadStepMonths, penToUsd, usdToPen } from './coverage'
 
 describe('calculateEmissionAmount', () => {
   it('suma solo las coberturas obligatorias', () => {
@@ -54,5 +54,22 @@ describe('modalidadStepMonths', () => {
     expect(modalidadStepMonths('trimestral')).toBe(3)
     expect(modalidadStepMonths('semestral')).toBe(6)
     expect(modalidadStepMonths('anual')).toBe(12)
+  })
+})
+
+describe('conversión soles / dólares', () => {
+  it('el tipo de cambio por defecto es 3.472', () => {
+    expect(DEFAULT_USD_EXCHANGE_RATE).toBe(3.472)
+  })
+  it('convierte dólares a soles redondeando a 2 decimales', () => {
+    expect(usdToPen(100, 3.472)).toBe(347.2)
+    expect(usdToPen(33.33, 3.472)).toBe(115.72)
+  })
+  it('convierte soles a dólares redondeando a 2 decimales', () => {
+    expect(penToUsd(347.2, 3.472)).toBe(100)
+    expect(penToUsd(100, 3.472)).toBe(28.8)
+  })
+  it('con tipo de cambio inválido devuelve 0 en vez de Infinity', () => {
+    expect(penToUsd(100, 0)).toBe(0)
   })
 })

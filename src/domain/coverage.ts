@@ -40,6 +40,25 @@ export function modalidadStepMonths(modalidad: Modalidad): number {
 
 type CoverageAmount = Pick<PolicyCoverage, 'coverageCode' | 'amount'>
 
+/**
+ * Tipo de cambio de referencia (soles por dólar) con el que arranca el formulario
+ * de póliza — dato confirmado por la asesora (2026-12-10). Varía de vez en cuando,
+ * por eso en pantalla es editable; los montos siempre se guardan en soles.
+ */
+export const DEFAULT_USD_EXCHANGE_RATE = 3.472
+
+const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100
+
+/** Convierte dólares a soles (2 decimales) con el tipo de cambio dado. */
+export function usdToPen(usd: number, rate: number): number {
+  return round2(usd * rate)
+}
+
+/** Convierte soles a dólares (2 decimales) con el tipo de cambio dado; 0 si el tipo de cambio no es válido. */
+export function penToUsd(pen: number, rate: number): number {
+  return rate > 0 ? round2(pen / rate) : 0
+}
+
 /** Monto de Emisión = suma de las coberturas OBLIGATORIAS marcadas (base de Emisión Vida). */
 export function calculateEmissionAmount(coverages: CoverageAmount[]): number {
   return coverages

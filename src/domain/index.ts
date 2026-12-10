@@ -22,7 +22,7 @@ export {
   PENDING_WINDOW_DAYS,
 } from './payments'
 export { findRangeMatch, findNextTier, findLowestTier } from './rangeRules'
-export { COVERAGES, MANDATORY_COVERAGE_CODES, modalidadStepMonths, calculateEmissionAmount, calculateCollectionAmount } from './coverage'
+export { COVERAGES, MANDATORY_COVERAGE_CODES, modalidadStepMonths, calculateEmissionAmount, calculateCollectionAmount, DEFAULT_USD_EXCHANGE_RATE, usdToPen, penToUsd } from './coverage'
 export { calculateDaysActive, calculateTenureMonths } from './policy'
 export {
   RECAUDO_BONUS_RATE,
