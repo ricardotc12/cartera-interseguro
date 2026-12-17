@@ -1,5 +1,6 @@
 import { useContacts } from '@/hooks/useContacts'
 import { today } from '@/lib/date'
+import { isContactFollowUpClosed } from '@/domain'
 import type { Contact } from '@/types/domain'
 
 /** Mismo horizonte que las alertas de cobranza: recién avisa desde un día antes de la fecha acordada. */
@@ -20,7 +21,7 @@ export function useContactReminders() {
   const { contacts, loading } = useContacts()
 
   const withReminder: ContactReminder[] = contacts
-    .filter((c) => c.nextContactDate != null)
+    .filter((c) => c.nextContactDate != null && !isContactFollowUpClosed(c.status))
     .map((c) => ({ contact: c, daysUntil: daysUntil(c.nextContactDate as string, today()) }))
 
   const overdue = withReminder.filter((r) => r.daysUntil < 0).sort((a, b) => a.daysUntil - b.daysUntil)

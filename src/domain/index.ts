@@ -36,3 +36,4 @@ export { PROTECTION_TYPES, AGE_BANDS, DEFAULT_COVERAGE_PERIODS, findAgeBand, fin
 export type { CoverageFlags, ProtectionTypeDef, AgeBand } from './quoteCoverage'
 export { findQuoteRate } from './quoteRates'
 export type { QuoteFilters } from './quoteRates'
+export { CLOSED_CONTACT_STATUSES, isContactFollowUpClosed } from './contactAlerts'

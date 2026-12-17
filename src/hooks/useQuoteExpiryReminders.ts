@@ -1,5 +1,6 @@
 import { useContacts } from '@/hooks/useContacts'
 import { today } from '@/lib/date'
+import { isContactFollowUpClosed } from '@/domain'
 import type { Contact } from '@/types/domain'
 
 /** Avisa desde 2 días antes de que venza la cotización, para dar tiempo a renovarla. */
@@ -20,7 +21,7 @@ export function useQuoteExpiryReminders() {
   const { contacts, loading } = useContacts()
 
   const withReminder: QuoteExpiryReminder[] = contacts
-    .filter((c) => c.quoteExpiryDate != null)
+    .filter((c) => c.quoteExpiryDate != null && !isContactFollowUpClosed(c.status))
     .map((c) => ({ contact: c, daysUntil: daysUntil(c.quoteExpiryDate as string, today()) }))
 
   const overdue = withReminder.filter((r) => r.daysUntil < 0).sort((a, b) => a.daysUntil - b.daysUntil)

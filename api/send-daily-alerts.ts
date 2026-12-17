@@ -37,6 +37,13 @@ const QUOTE_EXPIRY_ALERT_DAYS_BEFORE = 2
 /** Igual de puntual: un día antes y el mismo día acordado para recontactar. */
 const CONTACT_ALERT_DAYS_BEFORE = [1, 0]
 
+/**
+ * Copia de src/domain/contactAlerts.ts: un contacto que ya compró o dijo que no no genera
+ * avisos de recontacto ni de cotización (confirmado 2026-12-17).
+ */
+const CLOSED_CONTACT_STATUSES = ['convertido a afiliado', 'no quiso la póliza']
+const isFollowUpClosed = (status: string | null) => !!status && CLOSED_CONTACT_STATUSES.includes(status.trim().toLowerCase())
+
 /** Días que faltan para dateStr (positivo = todavía falta, 0 = hoy, negativo = ya pasó). */
 function daysUntil(dateStr: string, referenceDate: string): number {
   return Math.floor((new Date(dateStr).getTime() - new Date(referenceDate).getTime()) / 86_400_000)
@@ -72,6 +79,7 @@ interface PaymentRow {
 
 interface ContactRow {
   full_name: string
+  status: string
   next_contact_date: string | null
   quote_expiry_date: string | null
   created_by: string
@@ -124,7 +132,7 @@ export default async function handler(request: Request): Promise<Response> {
       .select('year_month, due_date, expected_amount, status, created_by, policies(policy_number, affiliates(first_name, last_name))'),
     supabase
       .from('contacts')
-      .select('full_name, next_contact_date, quote_expiry_date, created_by')
+      .select('full_name, status, next_contact_date, quote_expiry_date, created_by')
       .or('next_contact_date.not.is.null,quote_expiry_date.not.is.null'),
     supabase.auth.admin.listUsers({ perPage: 1000 }),
   ])
@@ -155,10 +163,10 @@ export default async function handler(request: Request): Promise<Response> {
       return PAYMENT_ALERT_DAYS_BEFORE_DUE.includes(daysUntil(dueDate, today))
     })
 
-    const userContacts = contacts.filter((c) => c.created_by === userId && c.next_contact_date)
+    const userContacts = contacts.filter((c) => c.created_by === userId && c.next_contact_date && !isFollowUpClosed(c.status))
     const dueContacts = userContacts.filter((c) => CONTACT_ALERT_DAYS_BEFORE.includes(daysUntil(c.next_contact_date as string, today)))
 
-    const userQuotes = contacts.filter((c) => c.created_by === userId && c.quote_expiry_date)
+    const userQuotes = contacts.filter((c) => c.created_by === userId && c.quote_expiry_date && !isFollowUpClosed(c.status))
     const dueQuotes = userQuotes.filter((c) => daysUntil(c.quote_expiry_date as string, today) === QUOTE_EXPIRY_ALERT_DAYS_BEFORE)
 
     if (duePayments.length === 0 && dueContacts.length === 0 && dueQuotes.length === 0) continue
