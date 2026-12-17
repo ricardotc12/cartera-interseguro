@@ -31,14 +31,18 @@ function AlertRow({ payment, tone, text }: { payment: CollectionAlert['payment']
  * revisar la campana. No se muestra a la vez que el aviso de "período por terminar"
  * (`suppressed`) para no superponer dos modales.
  */
-export function CollectionAlertsModal({ suppressed }: { suppressed: boolean }) {
+export function CollectionAlertsModal({ suppressed, onDismiss }: { suppressed: boolean; onDismiss?: () => void }) {
   const { overdue, upcoming, total, loading, daysUntilDue } = useCollectionAlerts()
   const [dismissed, setDismissed] = useState(false)
+  const dismiss = () => {
+    setDismissed(true)
+    onDismiss?.()
+  }
 
   if (loading || suppressed || total === 0 || dismissed) return null
 
   return (
-    <Modal open onClose={() => setDismissed(true)} title="Alertas de cobranza" size="alert">
+    <Modal open onClose={() => dismiss()} title="Alertas de cobranza" size="alert">
       <div className="space-y-4">
         <div className="flex items-start gap-3">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
@@ -79,12 +83,12 @@ export function CollectionAlertsModal({ suppressed }: { suppressed: boolean }) {
         </div>
 
         <div className="flex justify-end gap-2">
-          <Button type="button" variant="secondary" onClick={() => setDismissed(true)}>
+          <Button type="button" variant="secondary" onClick={() => dismiss()}>
             Cerrar
           </Button>
           <Link
             to="/cobranza"
-            onClick={() => setDismissed(true)}
+            onClick={() => dismiss()}
             className="inline-flex h-11 items-center justify-center rounded-lg bg-brand-600 px-4 text-sm font-medium text-white hover:bg-brand-700"
           >
             Ir a Cobranza

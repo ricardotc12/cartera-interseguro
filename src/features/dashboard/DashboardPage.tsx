@@ -30,6 +30,9 @@ import { Skeleton, KpiGridSkeleton } from '@/components/ui/Skeleton'
 
 export function DashboardPage() {
   const [showPolicyTotal, setShowPolicyTotal] = useState(false)
+  // Los avisos de entrada se muestran uno tras otro (cobranza → recontactos → cotizaciones): al cerrar uno aparece el siguiente.
+  const [collectionAlertsDone, setCollectionAlertsDone] = useState(false)
+  const [contactRemindersDone, setContactRemindersDone] = useState(false)
   const { periods, loading: periodsLoading, error: periodsError } = usePeriodsAdmin()
   const currentPeriod = calculatePeriodForDate(today(), periods)
   const { metrics, loading: metricsLoading, error: metricsError } = usePeriodMetrics(currentPeriod)
@@ -81,16 +84,16 @@ export function DashboardPage() {
 
   const periodDaysLeft = calculateDaysUntil(currentPeriod.endDate, today())
   const periodEndingSoon = periodDaysLeft >= 0 && periodDaysLeft <= PERIOD_ENDING_WARNING_DAYS
-  const collectionAlertsShowing = !collectionAlertsLoading && !periodEndingSoon && collectionAlertsTotal > 0
+  const collectionAlertsShowing = !collectionAlertsLoading && !periodEndingSoon && !collectionAlertsDone && collectionAlertsTotal > 0
   const contactRemindersShowing =
-    !contactRemindersLoading && !periodEndingSoon && !collectionAlertsShowing && contactRemindersTotal > 0
+    !contactRemindersLoading && !periodEndingSoon && !collectionAlertsShowing && !contactRemindersDone && contactRemindersTotal > 0
 
   return (
     <div className="space-y-4">
       <WelcomeBanner />
       <PeriodEndingBanner currentPeriod={currentPeriod} />
-      <CollectionAlertsModal suppressed={periodEndingSoon} />
-      <ContactRemindersModal suppressed={periodEndingSoon || collectionAlertsShowing} />
+      <CollectionAlertsModal suppressed={periodEndingSoon} onDismiss={() => setCollectionAlertsDone(true)} />
+      <ContactRemindersModal suppressed={periodEndingSoon || collectionAlertsShowing} onDismiss={() => setContactRemindersDone(true)} />
       <QuoteExpiryRemindersModal suppressed={periodEndingSoon || collectionAlertsShowing || contactRemindersShowing} />
 
       <Card className="overflow-hidden">

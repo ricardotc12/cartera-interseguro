@@ -20,14 +20,18 @@ function ReminderRow({ reminder, tone, text }: { reminder: QuoteExpiryReminder; 
  * vencimiento vencida o a 2 días de cumplirse, para poder renovarlas a tiempo y no perder
  * al cliente. No se muestra a la vez que los otros avisos del Dashboard (`suppressed`).
  */
-export function QuoteExpiryRemindersModal({ suppressed }: { suppressed: boolean }) {
+export function QuoteExpiryRemindersModal({ suppressed, onDismiss }: { suppressed: boolean; onDismiss?: () => void }) {
   const { overdue, upcoming, total, loading } = useQuoteExpiryReminders()
   const [dismissed, setDismissed] = useState(false)
+  const dismiss = () => {
+    setDismissed(true)
+    onDismiss?.()
+  }
 
   if (loading || suppressed || total === 0 || dismissed) return null
 
   return (
-    <Modal open onClose={() => setDismissed(true)} title="Cotizaciones por vencer" size="alert">
+    <Modal open onClose={() => dismiss()} title="Cotizaciones por vencer" size="alert">
       <div className="space-y-4">
         <div className="flex items-start gap-3">
           <FileClock className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
@@ -74,12 +78,12 @@ export function QuoteExpiryRemindersModal({ suppressed }: { suppressed: boolean 
         </div>
 
         <div className="flex justify-end gap-2">
-          <Button type="button" variant="secondary" onClick={() => setDismissed(true)}>
+          <Button type="button" variant="secondary" onClick={() => dismiss()}>
             Cerrar
           </Button>
           <Link
             to="/contactos"
-            onClick={() => setDismissed(true)}
+            onClick={() => dismiss()}
             className="inline-flex h-11 items-center justify-center rounded-lg bg-brand-600 px-4 text-sm font-medium text-white hover:bg-brand-700"
           >
             Ir a Contactos
