@@ -271,11 +271,13 @@ function usePeriodsAdminImpl() {
     return { error: null, periodId: periodRow.id as string }
   }
 
-  async function updatePeriod(id: string, period: PeriodInput, rules: PeriodRulesPayload) {
+  async function updatePeriod(id: string, period: PeriodInput, rules: PeriodRulesPayload, options?: { editRulesOnClosed?: boolean }) {
     if (!user) return { error: 'Debes iniciar sesión.' }
 
     const current = periods.find((p) => p.id === id)
-    const isClosed = current?.status === 'closed'
+    // Un período cerrado protege sus reglas salvo que la asesora pida corregirlas expresamente
+    // ("Corregir meta y tramos" en el formulario, con aviso previo) — p. ej. si se le pasó registrar un cambio antes de activarlo.
+    const isClosed = current?.status === 'closed' && !options?.editRulesOnClosed
 
     // Un período cerrado sigue permitiendo corregir nombre/fechas/notas (ej. el cierre real
     // cayó un día después porque el día 15 fue domingo) — lo que cuenta para ese período

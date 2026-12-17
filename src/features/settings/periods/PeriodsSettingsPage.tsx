@@ -51,8 +51,8 @@ export function PeriodsSettingsPage() {
           sourcePeriod={view.kind === 'create' ? view.source : undefined}
           editingPeriod={view.kind !== 'create' ? view.period : undefined}
           onCancel={() => setView({ kind: 'list' })}
-          onSubmit={(period, rules) =>
-            view.kind === 'edit' ? updatePeriod(view.period.id, period, rules) : createPeriod(period, rules)
+          onSubmit={(period, rules, options) =>
+            view.kind === 'edit' ? updatePeriod(view.period.id, period, rules, options) : createPeriod(period, rules)
           }
         />
       </div>
